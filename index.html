@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프리미엄 테트리스 게임</title>
+    <!-- Tailwind CSS CDN (레이아웃용) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 사용자 정의 스타일시트 연결 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between items-center p-4 overflow-x-hidden">
+
+    <!-- 상단 헤더 -->
+    <header class="w-full max-w-4xl flex justify-between items-center py-2 mb-2 border-b border-indigo-950/50">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🕹️</span>
+            <div>
+                <h1 class="text-2xl font-black tracking-wider text-indigo-400 retro-font">TETRIS ULTRA</h1>
+                <p class="text-xs text-slate-400">Classic Brick Game with Hold System</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button id="btn-theme" class="bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/50 px-3 py-1.5 rounded-lg text-xs transition duration-200">
+                🎨 테마 변경
+            </button>
+            <button id="btn-help" class="bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/50 px-3 py-1.5 rounded-lg text-xs transition duration-200">
+                ❓ 도움말
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 -->
+    <main class="w-full max-w-4xl flex flex-col lg:flex-row gap-6 items-center lg:items-start justify-center flex-grow py-4">
+        
+        <!-- 왼쪽 사이드바: HOLD & 컨트롤 정보 -->
+        <div class="w-64 flex flex-col gap-4">
+            <!-- HOLD 패널 -->
+            <div class="bg-slate-900/80 border border-slate-700/50 rounded-2xl p-4 shadow-xl flex flex-col items-center">
+                <h2 class="text-xs font-bold text-slate-400 tracking-widest uppercase mb-3">HOLD (보관)</h2>
+                <!-- 미니 그리드 (4x4) -->
+                <div id="hold-panel" class="mini-grid w-28 h-28 rounded-lg overflow-hidden">
+                    <!-- JS에서 타일 채움 -->
+                </div>
+                <p class="text-[10px] text-slate-500 mt-2 text-center">단축키: <span class="bg-slate-800 text-indigo-300 px-1 rounded">Shift</span> 또는 <span class="bg-slate-800 text-indigo-300 px-1 rounded">C</span></p>
+            </div>
+
+            <!-- 스코어 & 통계 패널 -->
+            <div class="bg-slate-900/80 border border-slate-700/50 rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+                <div>
+                    <span class="text-xs text-slate-400 block">SCORE (점수)</span>
+                    <span id="score-val" class="text-3xl font-black retro-font text-yellow-400">000,000</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">LEVEL (레벨)</span>
+                        <span id="level-val" class="text-lg font-bold retro-font text-cyan-400">1</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 block">LINES (지운 줄)</span>
+                        <span id="lines-val" class="text-lg font-bold retro-font text-emerald-400">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 메인 게임 보드 -->
+        <div class="relative flex flex-col items-center">
+            <!-- 게임 상태 오버레이 -->
+            <div id="game-overlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-10 flex flex-col justify-center items-center rounded-lg border-4 border-indigo-500/50 transition-all duration-300">
+                <div class="text-center p-6">
+                    <h2 id="overlay-title" class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-500 mb-4 retro-font">TETRIS</h2>
+                    <p id="overlay-desc" class="text-sm text-slate-300 mb-6">최상의 성능으로 구현된 테트리스를 시작해 보세요!</p>
+                    <button id="btn-start" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-indigo-500/20 transform hover:-translate-y-0.5 active:translate-y-0 transition-all text-sm uppercase tracking-wider">
+                        게임 시작
+                    </button>
+                </div>
+            </div>
+
+            <!-- 게임판 (10 * 20) -->
+            <div id="board" class="game-grid w-[300px] h-[600px] md:w-[320px] md:h-[640px] rounded-lg overflow-hidden relative">
+                <!-- JS에서 동적 생성됨 -->
+            </div>
+        </div>
+
+        <!-- 오른쪽 사이드바: NEXT 및 조작 버튼 -->
+        <div class="w-64 flex flex-col gap-4">
+            <!-- NEXT 패널 -->
+            <div class="bg-slate-900/80 border border-slate-700/50 rounded-2xl p-4 shadow-xl flex flex-col items-center">
+                <h2 class="text-xs font-bold text-slate-400 tracking-widest uppercase mb-3">NEXT (다음 블록)</h2>
+                <!-- 미니 그리드 (4x4) -->
+                <div id="next-panel" class="mini-grid w-28 h-28 rounded-lg overflow-hidden">
+                    <!-- JS에서 타일 채움 -->
+                </div>
+            </div>
+
+            <!-- 컨트롤러 설명 (PC) -->
+            <div class="bg-slate-900/80 border border-slate-700/50 rounded-2xl p-4 shadow-xl hidden md:block">
+                <h3 class="text-xs font-bold text-slate-300 mb-3 border-b border-slate-800 pb-1">단축키 안내</h3>
+                <ul class="text-xs text-slate-400 space-y-2">
+                    <li class="flex justify-between"><span>이동</span> <span class="text-slate-200">← / →</span></li>
+                    <li class="flex justify-between"><span>소프트 드롭</span> <span class="text-slate-200">↓</span></li>
+                    <li class="flex justify-between"><span>하드 드롭</span> <span class="text-slate-200">Space bar</span></li>
+                    <li class="flex justify-between"><span>회전 (우)</span> <span class="text-slate-200">↑ / X</span></li>
+                    <li class="flex justify-between"><span>회전 (좌)</span> <span class="text-slate-200">Z</span></li>
+                    <li class="flex justify-between"><span>홀드 (보관)</span> <span class="text-slate-200">Shift / C</span></li>
+                    <li class="flex justify-between"><span>일시 정지</span> <span class="text-slate-200">P / Esc</span></li>
+                </ul>
+            </div>
+
+            <!-- 모바일 컨트롤 패널 (모바일 뷰에서만 노출) -->
+            <div class="md:hidden w-full flex flex-col gap-2 mt-2">
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="m-btn-hold" class="bg-slate-800 active:bg-slate-700 py-3 rounded-lg font-bold text-xs text-indigo-300">HOLD</button>
+                    <button id="m-btn-rotate-ccw" class="bg-slate-800 active:bg-slate-700 py-3 rounded-lg text-lg">🔄</button>
+                    <button id="m-btn-rotate" class="bg-slate-800 active:bg-slate-700 py-3 rounded-lg text-lg">↩️</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="m-btn-left" class="bg-slate-800 active:bg-slate-700 py-4 rounded-lg text-lg">◀</button>
+                    <button id="m-btn-down" class="bg-slate-800 active:bg-slate-700 py-4 rounded-lg text-lg">▼</button>
+                    <button id="m-btn-right" class="bg-slate-800 active:bg-slate-700 py-4 rounded-lg text-lg">▶</button>
+                </div>
+                <button id="m-btn-space" class="w-full bg-indigo-600 active:bg-indigo-500 py-3 rounded-lg font-bold text-sm text-white shadow-md">HARD DROP (스페이스)</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 도움말 모달 -->
+    <div id="help-modal" class="fixed inset-0 z-50 bg-black/70 flex justify-center items-center hidden px-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button id="btn-close-help" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">&times;</button>
+            <h3 class="text-xl font-bold mb-4 text-indigo-400">테트리스 규칙 & 홀드 기능</h3>
+            <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                <p>💡 <strong class="text-white">홀드(Hold) 기능 사용법:</strong></p>
+                <ul class="list-disc pl-5 space-y-1 text-slate-400">
+                    <li>현재 떨어지는 테트로미노를 보관함으로 보낼 수 있습니다.</li>
+                    <li>보관된 블록이 있다면 그것과 현재 떨어지는 블록을 즉시 맞바꿉니다.</li>
+                    <li><strong class="text-indigo-300">한 턴에 한 번만</strong> 홀드가 가능합니다. (블록이 바닥에 안착해야 다음 홀드 활성화)</li>
+                </ul>
+                <p class="pt-2">🔥 <strong class="text-white">레벨업 시스템:</strong></p>
+                <p class="text-slate-400">라인을 10줄 제거할 때마다 레벨이 오르고 낙하 속도가 빨라지며 고득점을 획득할 수 있습니다.</p>
+            </div>
+            <button id="btn-confirm-help" class="w-full mt-6 bg-slate-800 hover:bg-slate-700 py-2 rounded-lg font-medium">알겠습니다</button>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="w-full max-w-4xl py-4 mt-6 border-t border-indigo-950/50 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Tetris Ultra. Created with Vibe Coding Concept.</p>
+    </footer>
+
+    <!-- 게임 엔진 스크립트 연결 -->
+    <script src="game.js"></script>
+</body>
+</html>
